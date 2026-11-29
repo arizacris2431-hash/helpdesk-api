@@ -41,7 +41,7 @@ public class Ticket {
     @Enumerated(EnumType.STRING)
     private Status status = Status.ABIERTO;
 
-    @Column(nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -56,7 +56,7 @@ public class Ticket {
     @JoinColumn(name = "assigned_to_id", nullable = true)
     private User assignedTo;
 
-    @Column(nullable = false)
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
     public Ticket(String title, String description, Type type, Priority priority, User createdBy, Category category) {
