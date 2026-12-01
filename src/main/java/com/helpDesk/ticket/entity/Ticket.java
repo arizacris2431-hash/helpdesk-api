@@ -190,6 +190,11 @@ public class Ticket {
     }
 
     public boolean canBeAccessBy(User user) {
+
+        if (user == null || getCreatedBy() == null) {
+            return false;
+        }
+
         return Role.AGENTE.equals(user.getRole())
                 || Role.ADMINISTRADOR.equals(user.getRole())
                 || (Role.CLIENTE.equals(user.getRole())

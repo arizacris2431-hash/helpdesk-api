@@ -57,12 +57,12 @@ public class TicketService {
     }
 
 
-    public TicketResponse getTicketById (Long id) {
+    public TicketResponse getTicketById (Long ticketId) {
 
         User user = currentUserService.getCurrentUser();
 
-        Ticket ticket = ticketRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("El ticket con ID " + id + " no se encontro"));
+        Ticket ticket = ticketRepository.findById(ticketId)
+                .orElseThrow(() -> new ResourceNotFoundException("El ticket con ID " + ticketId + " no se encontro"));
 
         if (!ticket.canBeAccessBy(user)) {
             throw new ResourceNotFoundException("No es posible mostrar informacion del ticket. No eres dueno de ese ticket");
@@ -74,12 +74,12 @@ public class TicketService {
 
 
     @Transactional
-    public TicketResponse updateTicket (TicketRequest newTicket, Long id) {
+    public TicketResponse updateTicket (TicketRequest newTicket, Long ticketId) {
 
         User user = currentUserService.getCurrentUser();
 
-        Ticket ticket = ticketRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("El ticket con ID  " + id + " no se encontro"));
+        Ticket ticket = ticketRepository.findById(ticketId)
+                .orElseThrow(() -> new ResourceNotFoundException("El ticket con ID  " + ticketId + " no se encontro"));
 
         if (!ticket.canBeAccessBy(user)) {
             throw new BusinessRuleViolationException("No es posible modificar el ticket. No tiene permisos");

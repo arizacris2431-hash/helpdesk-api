@@ -36,8 +36,13 @@ public class UserControllerTest {
     @Test
     @WithMockUser(username = "carlos@test.com", roles = "CLIENTE")
     void usuarioAutenticadoPuedeConsultarSuPerfil () throws Exception {
+        // Preparar Datos
         userRepository.save(new User("Carlos", "carlos@test.com", "X", Role.CLIENTE));
+
+        // Actuar
         mockMvc.perform(get("/api/v1/users/me"))
+
+                // comprobar
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("carlos@test.com"))
                 .andExpect(jsonPath("$.name").value("Carlos"))

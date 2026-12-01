@@ -18,7 +18,7 @@ public class TicketMapper {
                 ticket.getDescription(),
                 ticket.getStatus().name(),
                 ticket.getPriority().name(),
-                ticket.getType().name(),
+                ticket.getType(),
                 ticket.getCategory().getName(),
                 ticket.getCreatedBy().getName(),
                 ticket.getCreatedAt(),
