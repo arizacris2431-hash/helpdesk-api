@@ -23,6 +23,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -189,6 +190,50 @@ public class CommentControllerTest {
                         """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("No se pueden agregar comentarios a un ticket en estado CANCELADO/CERRADO"));
+
+        assertEquals(0, commentRepository.count());
+    }
+
+    @Test
+    @WithMockUser(username = "cristian@test.com", roles = "AGENTE")
+    void agentePuedeComentarTicketInterno () throws Exception {
+
+        crearAgente("Cristian", "cristian@test.com");
+        User anaCliente = crearCliente("Ana", "ana@test.com");
+
+        Ticket ticketAna = crearTicket(anaCliente);
+
+        mockMvc.perform(post("/api/v1/tickets/{ticketId}/comments", ticketAna.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {
+                            "content": "Su caso esta en validacion. Por favor confirme la siguiente informacion para ..........",
+                            "annotationType": "INTERNO"
+                        }
+                        """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.annotationType").value("INTERNO"));
+    }
+
+    @Test
+    @WithMockUser(username = "carlos@test.com", roles = "CLIENTE")
+    void noSePuedeCrearUnComentarioVacio () throws Exception {
+        User carlos = crearCliente("Carlos", "carlos@test.com");
+        Ticket ticketCarlos = crearTicket(carlos);
+
+        mockMvc.perform(post("/api/v1/tickets/{ticketId}/comments", ticketCarlos.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                            "content": "",
+                            "annotationType": "PUBLICO"
+                        }
+                        """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Errores de validación en la petición"))
+                .andExpect(jsonPath("$.details[0].field").value("content"))
+                .andExpect(jsonPath("$.details[0].message").value("El contenido es obligatorio"));
+
 
         assertEquals(0, commentRepository.count());
     }

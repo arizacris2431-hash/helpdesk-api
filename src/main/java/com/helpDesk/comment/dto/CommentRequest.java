@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 
 public record CommentRequest(
 
-        @NotBlank(message = "El comentario es obligatorio")
+        @NotBlank(message = "El contenido es obligatorio")
         @Size(max = 1000, message = "El comentario tiene un límite de 1000 caracteres")
         String content,
 
